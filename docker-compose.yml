@@ -24,7 +24,7 @@ services:
     environment:
       - DEFAULT_EMAIL=<your_email>
   frontend:
-    image: ghcr.io/uoft-utsc-cs-sandbox/frontend-<your github username>
+    image: ghcr.io/UTSC-CSCC09-Programming-on-the-Web/frontend-ji24077
     container_name: frontend
     restart: always
     expose:
@@ -33,7 +33,7 @@ services:
       - VIRTUAL_HOST=<your_domain>
       - LETSENCRYPT_HOST=<your_domain>
   backend:
-    image: ghcr.io/uoft-utsc-cs-sandbox/backend-<your github username>
+    image: ghcr.io/UTSC-CSCC09-Programming-on-the-Web/backend-ji24077
     container_name: backend
     restart: always
     expose:

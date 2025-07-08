@@ -1,16 +1,16 @@
-name: Publish Angular Skeleton to GHCR
+name: Publish Express Backend to GHCR
 
 on:
   push:
     # Only run this workflow if it is a commit to main.
     branches:
       - main
-    # Only run this workflow if the commit has modified files from frontend
+    # Only run this workflow if the commit has modified files from backend
     paths:
-      - frontend/**
+      - backend/**
 
 env:
-  IMAGE_NAME: frontend
+  IMAGE_NAME: backend-ji24077
 
 jobs:
   # Push image to GitHub Packages.
@@ -20,7 +20,7 @@ jobs:
     if: github.event_name == 'push'
     defaults:
       run:
-        working-directory: frontend
+        working-directory: backend
 
     steps:
       - uses: actions/checkout@v2
@@ -46,4 +46,4 @@ jobs:
           echo IMAGE_ID=$IMAGE_ID
           echo VERSION=$VERSION
           docker tag $IMAGE_NAME $IMAGE_ID:$VERSION
-          docker push $IMAGE_ID:$VERSION
+          docker push $IMAGE_ID:$VERSION 
