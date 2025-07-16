@@ -30,8 +30,9 @@ services:
     expose:
       - 80
     environment:
-      - VIRTUAL_HOST=<your_domain>
-      - LETSENCRYPT_HOST=<your_domain>
+      - VIRTUAL_HOST=ji24077.me
+      - LETSENCRYPT_HOST=ji24077.me
+      - API_ENDPOINT=https://api.ji24077.me
   backend:
     image: ghcr.io/UTSC-CSCC09-Programming-on-the-Web/backend-ji24077
     container_name: backend
@@ -39,5 +40,5 @@ services:
     expose:
       - 3000
     environment:
-      - VIRTUAL_HOST=api.<your_domain>
-      - LETSENCRYPT_HOST=api.<your_domain>
+      - VIRTUAL_HOST=api.ji24077.me
+      - LETSENCRYPT_HOST=api.ji24077.me

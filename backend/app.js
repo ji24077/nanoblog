@@ -1,3 +1,5 @@
+// CI/CD test - backend deployment test comment
+// Testing automatic deployment pipeline
 import { sequelize } from "./datasource.js";
 import express from "express";
 import bodyParser from "body-parser";
@@ -12,7 +14,7 @@ app.use(bodyParser.json());
 
 // Configure CORS
 app.use(cors({
-  origin: ['http://localhost:4200', 'http://localhost:80', 'http://localhost', 'http://15.222.2.70', 'http://15.222.2.70:80'],
+  origin: ['http://localhost:4200', 'http://localhost:80', 'http://localhost', 'http://15.222.2.70', 'http://15.222.2.70:80', 'https://ji24077.me', 'http://ji24077.me'],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
