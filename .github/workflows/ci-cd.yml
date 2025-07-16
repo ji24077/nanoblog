@@ -85,7 +85,55 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
             # Navigate to project directory
-            cd /path/to/your/project || exit 1
+            cd ~/app || mkdir -p ~/app && cd ~/app
+            
+            # Create docker-compose.yml if not exists
+            if [ ! -f docker-compose.yml ]; then
+              cat > docker-compose.yml << 'EOF'
+            version: "3.7"
+            services:
+              nginx-proxy:
+                image: jwilder/nginx-proxy
+                container_name: nginx-proxy
+                ports:
+                  - "80:80"
+                  - "443:443"
+                volumes:
+                  - /var/run/docker.sock:/tmp/docker.sock:ro
+                  - ./certs:/etc/nginx/certs
+                  - ./vhost:/etc/nginx/vhost.d
+                  - ./html:/usr/share/nginx/html
+              nginx-proxy-acme:
+                image: nginxproxy/acme-companion
+                container_name: nginx-proxy-acme
+                volumes:
+                  - /var/run/docker.sock:/var/run/docker.sock:ro
+                  - ./certs:/etc/nginx/certs
+                  - ./vhost:/etc/nginx/vhost.d
+                  - ./html:/usr/share/nginx/html
+                  - ./acme:/etc/acme.sh
+                environment:
+                  - DEFAULT_EMAIL=jishan.han@mail.utoronto.ca
+              frontend:
+                image: ghcr.io/utsc-cscc09-programming-on-the-web/frontend-ji24077:latest
+                container_name: frontend
+                restart: always
+                expose:
+                  - 80
+                environment:
+                  - VIRTUAL_HOST=ji24077.me
+                  - LETSENCRYPT_HOST=ji24077.me
+              backend:
+                image: ghcr.io/utsc-cscc09-programming-on-the-web/backend-ji24077:latest
+                container_name: backend
+                restart: always
+                expose:
+                  - 3000
+                environment:
+                  - VIRTUAL_HOST=api.ji24077.me
+                  - LETSENCRYPT_HOST=api.ji24077.me
+            EOF
+            fi
             
             # Login to GitHub Container Registry
             echo "${{ secrets.CR_PAT }}" | docker login ghcr.io -u ji24077 --password-stdin
@@ -95,7 +143,6 @@ jobs:
             docker pull ghcr.io/utsc-cscc09-programming-on-the-web/backend-ji24077:latest || true
             
             # Update docker-compose and restart
-            docker-compose pull
             docker-compose up -d --force-recreate
             
             # Clean up old images
