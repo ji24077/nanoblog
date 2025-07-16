@@ -22,7 +22,7 @@ services:
       - ./html:/usr/share/nginx/html
       - ./acme:/etc/acme.sh
     environment:
-      - DEFAULT_EMAIL=<your_email>
+      - DEFAULT_EMAIL=jishan.han@mail.utoronto.ca
   frontend:
     image: ghcr.io/UTSC-CSCC09-Programming-on-the-Web/frontend-ji24077
     container_name: frontend
