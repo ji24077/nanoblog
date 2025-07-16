@@ -20,7 +20,11 @@ messagesRouter.get("/", async (req, res, next) => {
     limit: 5,
     include: { association: "User", attributes: ["username"] },
   });
-  return res.json({ messages });
+  return res.json({ 
+    messages,
+    cicd_test: "v2_deployed_successfully",
+    deployment_time: new Date().toISOString()
+  });
 });
 
 messagesRouter.patch("/:id/", isAuthenticated, async (req, res, next) => {
