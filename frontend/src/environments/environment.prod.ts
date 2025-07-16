@@ -9,5 +9,5 @@ declare global {
 
 export const environment = {
   production: true,
-  apiEndpoint: window.__env__?.apiEndpoint || 'http://localhost:3000',
+  apiEndpoint: window.__env__?.apiEndpoint || '', // 빈 문자열로 변경하여 상대 경로 사용
 };
