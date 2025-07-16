@@ -84,56 +84,47 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            # Navigate to project directory
-            cd ~/app || mkdir -p ~/app && cd ~/app
+            # 고유한 프로젝트 디렉토리 사용 (충돌 방지)
+            cd ~/app-ji24077 || mkdir -p ~/app-ji24077 && cd ~/app-ji24077
             
-            # Create docker-compose.yml if not exists
-            if [ ! -f docker-compose.yml ]; then
-              cat > docker-compose.yml << 'EOF'
+            # 기존 ji24077 컨테이너만 정리 (다른 프로젝트 건드리지 않음)
+            docker stop frontend-ji24077 backend-ji24077 || true
+            docker rm frontend-ji24077 backend-ji24077 || true
+            
+            # Create docker-compose.yml (nginx-proxy 없이, 기존 것 사용)
+            cat > docker-compose.yml << 'EOF'
             version: "3.7"
             services:
-              nginx-proxy:
-                image: jwilder/nginx-proxy
-                container_name: nginx-proxy
-                ports:
-                  - "80:80"
-                  - "443:443"
-                volumes:
-                  - /var/run/docker.sock:/tmp/docker.sock:ro
-                  - ./certs:/etc/nginx/certs
-                  - ./vhost:/etc/nginx/vhost.d
-                  - ./html:/usr/share/nginx/html
-              nginx-proxy-acme:
-                image: nginxproxy/acme-companion
-                container_name: nginx-proxy-acme
-                volumes:
-                  - /var/run/docker.sock:/var/run/docker.sock:ro
-                  - ./certs:/etc/nginx/certs
-                  - ./vhost:/etc/nginx/vhost.d
-                  - ./html:/usr/share/nginx/html
-                  - ./acme:/etc/acme.sh
-                environment:
-                  - DEFAULT_EMAIL=jishan.han@mail.utoronto.ca
-              frontend:
+              frontend-ji24077:
                 image: ghcr.io/utsc-cscc09-programming-on-the-web/frontend-ji24077:latest
-                container_name: frontend
+                container_name: frontend-ji24077
                 restart: always
                 expose:
                   - 80
                 environment:
                   - VIRTUAL_HOST=ji24077.me
                   - LETSENCRYPT_HOST=ji24077.me
-              backend:
+                  - API_ENDPOINT=
+                networks:
+                  - default
+                  
+              backend-ji24077:
                 image: ghcr.io/utsc-cscc09-programming-on-the-web/backend-ji24077:latest
-                container_name: backend
+                container_name: backend-ji24077
                 restart: always
                 expose:
                   - 3000
                 environment:
                   - VIRTUAL_HOST=api.ji24077.me
                   - LETSENCRYPT_HOST=api.ji24077.me
+                networks:
+                  - default
+
+            networks:
+              default:
+                external:
+                  name: bridge
             EOF
-            fi
             
             # Login to GitHub Container Registry
             echo "${{ secrets.CR_PAT }}" | docker login ghcr.io -u ji24077 --password-stdin
@@ -142,8 +133,11 @@ jobs:
             docker pull ghcr.io/utsc-cscc09-programming-on-the-web/frontend-ji24077:latest || true
             docker pull ghcr.io/utsc-cscc09-programming-on-the-web/backend-ji24077:latest || true
             
-            # Update docker-compose and restart
-            docker-compose up -d --force-recreate
+            # Start containers (기존 nginx-proxy가 자동으로 감지)
+            docker-compose up -d
+            
+            # 컨테이너 상태 확인
+            docker ps | grep ji24077
             
             # Clean up old images
             docker image prune -f 
