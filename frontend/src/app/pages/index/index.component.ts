@@ -22,6 +22,7 @@ export class IndexComponent implements OnInit {
   messages: Message[] = [];
   error: string = ''; // string representing the error message
   isAuth: boolean = false; // boolean representing if the user is authenticated
+  authError: string = ''; // Shown when /users/me fails (e.g. cookie/session issues)
 
   /**
    * Angular is famous for its dependency injection framework. If we want to use ApiService, we must declare it
@@ -96,13 +97,17 @@ export class IndexComponent implements OnInit {
   }
 
   checkAuth() {
+    this.authError = '';
     this.api.me().subscribe({
-      next: (response) => {
+      next: () => {
         this.isAuth = true;
       },
       error: (err) => {
-        console.log(err);
+        console.error('checkAuth failed', err);
         this.isAuth = false;
+        this.authError = err?.status === 401
+          ? 'Not signed in. Sign in to post new messages.'
+          : 'Auth check failed (check proxy/cookies).';
       },
     });
   }

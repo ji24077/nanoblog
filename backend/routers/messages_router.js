@@ -47,7 +47,7 @@ messagesRouter.delete("/:id/", isAuthenticated, async (req, res, next) => {
   const message = await Message.findByPk(req.params.id);
   if (message) {
     if (message.UserId !== req.session.userId) {
-      res
+      return res
         .status(403)
         .json({ error: "You are not authorized to delete this message." });
     } else {

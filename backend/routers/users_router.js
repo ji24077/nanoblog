@@ -18,7 +18,10 @@ usersRouter.post("/signup", async (req, res) => {
   try {
     await user.save();
   } catch (err) {
-    console.log(err);
+    if (err.name === "SequelizeUniqueConstraintError") {
+      return res.status(422).json({ error: "Username already taken." });
+    }
+    console.error(err);
     return res.status(422).json({ error: "User creation failed." });
   }
   req.session.userId = user.id;
@@ -51,7 +54,7 @@ usersRouter.get("/signout", function (req, res, next) {
 
 usersRouter.get("/me", async (req, res) => {
   if (!req.session.userId) {
-    return res.status(401).json({ errors: "Not Authenticaed" });
+    return res.status(401).json({ errors: "Not Authenticated" });
   }
   return res.json({
     userId: req.session.userId,

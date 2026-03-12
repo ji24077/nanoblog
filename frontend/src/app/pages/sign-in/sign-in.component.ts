@@ -32,7 +32,8 @@ export class SignInComponent implements OnInit {
     this.api.signIn(username, password).subscribe({
       next: () => {
         this.signInForm.reset();
-        this.router.navigate(['/']);
+        // Allow cookie to be stored before navigating
+        setTimeout(() => this.router.navigate(['/']), 150);
       },
       error: (err) => {
         console.log(err);
@@ -44,7 +45,7 @@ export class SignInComponent implements OnInit {
     this.api.signUp(username, password).subscribe({
       next: () => {
         this.signUpForm.reset();
-        this.router.navigate(['/']);
+        setTimeout(() => this.router.navigate(['/']), 150);
       },
       error: (err) => {
         console.log(err);

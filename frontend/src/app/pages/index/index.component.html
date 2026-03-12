@@ -1,8 +1,10 @@
 <p id="error-box">{{ error }}</p>
+<p id="auth-hint" *ngIf="authError" class="auth-error">{{ authError }}</p>
 <app-new-message
   *ngIf="isAuth"
   (newMessage)="postMessage($event)"
 ></app-new-message>
+<p *ngIf="!isAuth && !authError" class="auth-hint">Sign in to post new messages.</p>
 <div class="message-container" *ngFor="let message of messages">
   <app-message
     class="row message align-items-center"

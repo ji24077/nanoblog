@@ -4,7 +4,8 @@
 
 export const environment = {
   production: false,
-  apiEndpoint: 'http://localhost:3000',
+  // Empty = same origin (4200); ng serve proxy forwards /api, /users to 3000 so cookies work.
+  apiEndpoint: '',
 };
 
 /*

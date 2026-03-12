@@ -84,14 +84,28 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            # 고유한 프로젝트 디렉토리 사용 (충돌 방지)
+            # Check port usage
+            echo "=== Port Usage ==="
+            sudo netstat -tulpn | grep ":80 "
+            sudo netstat -tulpn | grep ":443 "
+            sudo netstat -tulpn | grep ":3000 "
+            
+            # Docker container status
+            echo "=== Docker Containers ==="
+            docker ps -a
+            
+            # Nginx proxy logs
+            echo "=== Nginx Proxy Logs ==="
+            docker logs nginx-proxy --tail 50 || echo "nginx-proxy not running"
+            
+            # Use dedicated project directory
             cd ~/app-ji24077 || mkdir -p ~/app-ji24077 && cd ~/app-ji24077
             
-            # 기존 ji24077 컨테이너만 정리 (다른 프로젝트 건드리지 않음)
+            # Stop/remove existing ji24077 containers
             docker stop frontend-ji24077 backend-ji24077 || true
             docker rm frontend-ji24077 backend-ji24077 || true
             
-            # Create docker-compose.yml (nginx-proxy 없이, 기존 것 사용)
+            # Write minimal docker-compose.yml
             cat > docker-compose.yml << 'EOF'
             version: "3.7"
             services:
@@ -105,9 +119,7 @@ jobs:
                   - VIRTUAL_HOST=ji24077.me
                   - LETSENCRYPT_HOST=ji24077.me
                   - API_ENDPOINT=
-                networks:
-                  - default
-                  
+                
               backend-ji24077:
                 image: ghcr.io/utsc-cscc09-programming-on-the-web/backend-ji24077:latest
                 container_name: backend-ji24077
@@ -117,13 +129,6 @@ jobs:
                 environment:
                   - VIRTUAL_HOST=api.ji24077.me
                   - LETSENCRYPT_HOST=api.ji24077.me
-                networks:
-                  - default
-
-            networks:
-              default:
-                external:
-                  name: bridge
             EOF
             
             # Login to GitHub Container Registry
@@ -133,11 +138,13 @@ jobs:
             docker pull ghcr.io/utsc-cscc09-programming-on-the-web/frontend-ji24077:latest || true
             docker pull ghcr.io/utsc-cscc09-programming-on-the-web/backend-ji24077:latest || true
             
-            # Start containers (기존 nginx-proxy가 자동으로 감지)
+            # Start containers
             docker-compose up -d
             
-            # 컨테이너 상태 확인
+            # Status and debugging
+            echo "=== Container Status ==="
             docker ps | grep ji24077
-            
-            # Clean up old images
-            docker image prune -f 
+            echo "=== Nginx Proxy Logs ==="
+            docker logs nginx-proxy --tail 20 || true
+            echo "=== Network Info ==="
+            docker network ls 
